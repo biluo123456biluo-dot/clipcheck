@@ -1,5 +1,7 @@
 # clipcheck
 
+[![PyPI](https://img.shields.io/pypi/v/clipcheck.svg)](https://pypi.org/project/clipcheck/) [![CI](https://github.com/biluo123456biluo-dot/clipcheck/actions/workflows/ci.yml/badge.svg)](https://github.com/biluo123456biluo-dot/clipcheck/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 [中文说明](README.zh-CN.md)
 
 **Pre-publish preflight checks for short videos.** Before you upload to
@@ -95,9 +97,7 @@ Requires Python 3.10+ and [ffmpeg](https://ffmpeg.org/download.html)
 (`ffmpeg` + `ffprobe` on your PATH).
 
 ```bash
-git clone https://github.com/biluo123456biluo-dot/clipcheck.git
-cd clipcheck
-pip install .
+pip install clipcheck
 clipcheck --help
 ```
 

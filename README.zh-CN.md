@@ -44,9 +44,7 @@ README；`examples/make-demo.sh` 可以生成一条故意做坏的演示视频�
 （`ffmpeg`、`ffprobe` 在 PATH 里）。
 
 ```bash
-git clone https://github.com/biluo123456biluo-dot/clipcheck.git
-cd clipcheck
-pip install .
+pip install clipcheck
 clipcheck --help
 ```
 
