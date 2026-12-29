@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,14 +8,13 @@ version = "0.1.0"
 description = "Pre-publish preflight checks for short videos (Douyin, Xiaohongshu, Bilibili, TikTok, Shorts, Reels): canvas, codec, faststart, loudness, silence, black frames, subtitle readability. Local only."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = "MIT"
 authors = [{ name = "biluo123456biluo-dot" }]
 keywords = ["ffmpeg", "short-video", "douyin", "tiktok", "youtube-shorts", "xiaohongshu", "bilibili", "loudness", "subtitles", "preflight", "ci"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Environment :: Console",
     "Intended Audience :: End Users/Desktop",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Topic :: Multimedia :: Video",
