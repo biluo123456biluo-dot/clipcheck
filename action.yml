@@ -1,0 +1,54 @@
+name: "clipcheck"
+description: "Pre-publish preflight checks for short videos (Douyin, Xiaohongshu, Bilibili, TikTok, Shorts, Reels)"
+author: "biluo123456biluo-dot"
+branding:
+  icon: "check-circle"
+  color: "green"
+
+inputs:
+  video:
+    description: "Path to the video file to check"
+    required: true
+  platform:
+    description: "Target platform: douyin, douyin-lite, xiaohongshu, bilibili, tiktok, shorts, reels"
+    required: false
+    default: "douyin"
+  subtitles:
+    description: "Optional .srt/.ass subtitle file to check"
+    required: false
+    default: ""
+  strict:
+    description: "Fail the step on WARN as well as FAIL"
+    required: false
+    default: "false"
+  json:
+    description: "Print a JSON report instead of text"
+    required: false
+    default: "false"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Install ffmpeg
+      shell: bash
+      run: |
+        if ! command -v ffmpeg >/dev/null 2>&1; then
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+        fi
+    - name: Install clipcheck
+      shell: bash
+      run: python3 -m pip install "${{ github.action_path }}"
+    - name: Run clipcheck
+      shell: bash
+      env:
+        VIDEO: ${{ inputs.video }}
+        PLATFORM: ${{ inputs.platform }}
+        SUBTITLES: ${{ inputs.subtitles }}
+        STRICT: ${{ inputs.strict }}
+        JSON: ${{ inputs.json }}
+      run: |
+        args=("$VIDEO" --platform "$PLATFORM")
+        if [ -n "$SUBTITLES" ]; then args+=(--subtitles "$SUBTITLES"); fi
+        if [ "$STRICT" = "true" ]; then args+=(--strict); fi
+        if [ "$JSON" = "true" ]; then args+=(--json); fi
+        clipcheck "${args[@]}"

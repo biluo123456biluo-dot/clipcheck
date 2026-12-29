@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install package
+        run: pip install .
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+      - name: Smoke-test the CLI
+        run: clipcheck --list-platforms && clipcheck --version
+      - name: Demo clip must fail the check
+        run: |
+          ./examples/make-demo.sh demo-out
+          if clipcheck demo-out/broken.mp4 --platform douyin --subtitles demo-out/broken.srt; then
+            echo "broken demo clip unexpectedly passed" >&2
+            exit 1
+          fi
