@@ -29,7 +29,7 @@ clipcheck clip.mp4 --platform shorts --json --strict   # CI 用
 - **音频**：有没有音轨；用 ffmpeg `loudnorm` 实测综合响度和真峰值
   （目标 −14 LUFS，偏离超过 ±2 LU 警告，真峰值高于 −1 dBTP 判 FAIL）；
   长静音段（`silencedetect`）。
-- **画面**：黑场段（`blackdetect`），比如导出带了黑头黑尾。
+- **画面**：黑场段（`blackdetect`），比如导出带了黑头黑尾；2 秒以上冻结段（`freezedetect`），比如导出卡帧。
 - **字幕**（可选，`.srt` / `.ass`）：单条时长、重叠、行长，以及
   **中文友好的阅读速度**检查：经验值是观众舒服的阅读速度约
   12 个中文字/秒或 20 个拉丁字符/秒，中文字逐个计数，中英混排合并计算。

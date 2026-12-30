@@ -19,7 +19,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="clipcheck",
         description=(
             "Pre-publish preflight checks for short videos: canvas, codec, "
-            "faststart, loudness, silence, black frames and subtitle "
+            "faststart, loudness, silence, black/frozen frames and subtitle "
             "readability. Runs locally with your ffmpeg; nothing is uploaded."
         ),
         epilog=(

@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 - 2026-12-30
+
+- Frozen-segment check (`freezedetect`, 2s+): WARN, FAIL at 4s+; a freeze
+  running to the end of the clip is closed with the clip duration.
 
 ## 0.1.0 - 2026-12-29
 

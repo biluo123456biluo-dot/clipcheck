@@ -44,6 +44,7 @@ class TestIntegration(unittest.TestCase):
             self.assertEqual(by_id["aspect"].status, Status.PASS)
             self.assertEqual(by_id["black_frames"].status, Status.PASS)
             self.assertEqual(by_id["silence"].status, Status.PASS)
+            self.assertEqual(by_id["frozen_frames"].status, Status.PASS)
 
     def test_broken_clip_is_caught(self):
         with tempfile.TemporaryDirectory() as tmp:

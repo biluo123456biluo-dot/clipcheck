@@ -541,6 +541,67 @@ def check_black(path: Path, ffmpeg: str) -> CheckResult:
     )
 
 
+def parse_freeze_segments(stderr: str,
+                          duration: float | None = None
+                          ) -> list[tuple[float, float]]:
+    """Parse ffmpeg freezedetect output into (start, end) segments.
+
+    A freeze that runs to the end of the clip emits only ``freeze_start``
+    (no duration/end), so the clip duration closes that segment.
+    """
+    events = re.findall(
+        r"freeze_(start|duration|end):\s*([\d.]+)", stderr)
+    segments: list[tuple[float, float]] = []
+    start: float | None = None
+    for kind, value in events:
+        number = float(value)
+        if kind == "start":
+            start = number
+        elif kind == "end" and start is not None:
+            segments.append((start, max(number, start)))
+            start = None
+    if start is not None:
+        end = duration if duration and duration > start else start
+        segments.append((start, end))
+    return segments
+
+
+def check_frozen(path: Path, ffmpeg: str,
+                 duration: float | None = None) -> CheckResult:
+    proc = _run([
+        ffmpeg, "-hide_banner", "-nostats", "-i", str(path), "-an",
+        "-vf", "freezedetect=n=0.003:d=2", "-f", "null", "-",
+    ])
+    if proc.returncode != 0:
+        return CheckResult("frozen_frames", "Frozen segments",
+                           Status.NOT_RUN,
+                           "freezedetect failed; check skipped.")
+    segments = parse_freeze_segments(proc.stderr or "", duration)
+    if not segments:
+        return CheckResult("frozen_frames", "Frozen segments", Status.PASS,
+                           "No frozen segment of 2s or longer.")
+    longest = max(end - start for start, end in segments)
+    details = {"segments": [[round(s, 2), round(e, 2)] for s, e in segments],
+               "longest_s": round(longest, 2)}
+    where = ", ".join(f"{s:.1f}-{e:.1f}s" for s, e in segments[:5])
+    if longest >= 4:
+        return CheckResult(
+            "frozen_frames", "Frozen segments", Status.FAIL,
+            f"{len(segments)} frozen segment(s), longest {longest:.1f}s "
+            f"({where}); the picture looks stuck.",
+            "Re-export the clip or trim the frozen part; check the source "
+            "for a dropped segment.",
+            details,
+        )
+    return CheckResult(
+        "frozen_frames", "Frozen segments", Status.WARN,
+        f"{len(segments)} frozen segment(s) of 2s+, longest {longest:.1f}s "
+        f"({where}).",
+        "Trim it unless the still frame is intentional (e.g. a title card).",
+        details,
+    )
+
+
 # --------------------------------------------------------------- subtitles
 
 def check_subtitles(cues: list[Cue]) -> list[CheckResult]:
@@ -648,6 +709,7 @@ def run_checks(path: Path, platform: Platform, ffmpeg: str, ffprobe: str,
     results.append(check_faststart(path))
     results += check_audio(path, info, platform, ffmpeg)
     results.append(check_black(path, ffmpeg))
+    results.append(check_frozen(path, ffmpeg, info.duration))
     if cues is not None:
         results += check_subtitles(cues)
     return results

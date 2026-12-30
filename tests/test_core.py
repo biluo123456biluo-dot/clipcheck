@@ -11,6 +11,7 @@ from clipcheck.core import (
     check_faststart,
     check_resolution,
     mp4_box_order,
+    parse_freeze_segments,
 )
 from clipcheck.platforms import PLATFORMS
 from clipcheck.report import exit_code, summarize, to_json_dict
@@ -117,6 +118,21 @@ class TestPlatforms(unittest.TestCase):
         for name, size in expected.items():
             platform = PLATFORMS[name]
             self.assertEqual((platform.width, platform.height), size)
+
+
+class TestFreezeParsing(unittest.TestCase):
+    def test_closed_segment(self):
+        stderr = ("lavfi.freezedetect.freeze_start: 0\n"
+                  "lavfi.freezedetect.freeze_duration: 3\n"
+                  "lavfi.freezedetect.freeze_end: 3\n")
+        self.assertEqual(parse_freeze_segments(stderr, 5.0), [(0.0, 3.0)])
+
+    def test_freeze_to_end_uses_clip_duration(self):
+        stderr = "lavfi.freezedetect.freeze_start: 2\n"
+        self.assertEqual(parse_freeze_segments(stderr, 5.0), [(2.0, 5.0)])
+
+    def test_no_freeze(self):
+        self.assertEqual(parse_freeze_segments("", 5.0), [])
 
 
 if __name__ == "__main__":

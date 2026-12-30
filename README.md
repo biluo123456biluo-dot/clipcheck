@@ -35,7 +35,8 @@ a skipped check never counts as a pass) with a concrete fix hint:
   with ffmpeg's `loudnorm` (target −14 LUFS, warn beyond ±2 LU, fail if
   true peak is above −1 dBTP), and long silence segments
   (`silencedetect`).
-- **Picture** — black segments (`blackdetect`), e.g. a black head/tail
+- **Picture** — black segments (`blackdetect`), e.g. a black head/tail;
+  frozen segments of 2s+ (`freezedetect`), e.g. a stuck export frame
   from a bad export.
 - **Subtitles** (`.srt` / `.ass`, optional) — cue duration, overlaps,
   line length, and **CJK-aware reading speed**: the heuristic is that a
@@ -178,7 +179,7 @@ stable within a major version; `details` carries check-specific numbers.
 ## Roadmap
 
 - [ ] Safe-zone overlay check (title/caption areas per platform)
-- [ ] Frozen-frame detection
+- [x] Frozen-frame detection
 - [ ] Batch mode for a folder of clips
 - [ ] `--fix` suggestions as ready-to-run ffmpeg commands
 
