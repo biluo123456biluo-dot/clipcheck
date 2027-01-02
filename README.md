@@ -118,10 +118,17 @@ clipcheck clip.mp4 --platform bilibili
 clipcheck clip.mp4 --platform shorts --json --strict
 
 clipcheck --list-platforms
+
+# Batch: several files, or a whole folder (--recursive for subfolders)
+clipcheck a.mp4 b.mp4 --platform douyin
+clipcheck ./queue --recursive --platform douyin --json
 ```
 
 Exit codes: `0` pass, `1` at least one FAIL (or WARN with `--strict`),
-`2` usage error / missing file / missing ffmpeg.
+`2` usage error / missing file / missing ffmpeg. In batch mode an
+unreadable file does not stop the run: it is reported in place, the rest
+are still checked, and the exit code is `2`. `--subtitles` applies to a
+single video only.
 
 ### JSON report schema
 
@@ -152,6 +159,11 @@ Exit codes: `0` pass, `1` at least one FAIL (or WARN with `--strict`),
 `status` is one of `pass`, `warn`, `fail`, `not_run`. Check `id`s are
 stable within a major version; `details` carries check-specific numbers.
 
+Batch `--json` wraps one such object per file:
+`{"tool", "version", "platform", "summary": {"files", "ready", "warn",
+"fail", "error"}, "results": [...]}` where an unreadable file appears as
+`{"file": ..., "error": ...}` instead of a report.
+
 ## GitHub Action
 
 ```yaml
@@ -180,7 +192,7 @@ stable within a major version; `details` carries check-specific numbers.
 
 - [ ] Safe-zone overlay check (title/caption areas per platform)
 - [x] Frozen-frame detection
-- [ ] Batch mode for a folder of clips
+- [x] Batch mode for a folder of clips
 - [ ] `--fix` suggestions as ready-to-run ffmpeg commands
 
 Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).

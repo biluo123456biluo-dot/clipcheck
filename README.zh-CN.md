@@ -12,6 +12,7 @@
 clipcheck clip.mp4 --platform douyin
 clipcheck clip.mp4 --platform xiaohongshu --subtitles subs.srt
 clipcheck clip.mp4 --platform shorts --json --strict   # CI 用
+clipcheck ./queue --recursive --platform douyin   # 批量体检一个文件夹
 ```
 
 ## 检查项
@@ -49,7 +50,9 @@ clipcheck --help
 ```
 
 退出码：`0` 通过，`1` 有 FAIL（`--strict` 时 WARN 也算），
-`2` 用法错误 / 文件不存在 / 没装 ffmpeg。
+`2` 用法错误 / 文件不存在 / 没装 ffmpeg。批量模式下单个文件读不了不会
+中断整批：原地报错、其余照常检查，退出码为 `2`；`--subtitles` 只用于
+单条视频。
 
 `--json` 输出机器可读报告，结构见英文 README 的 JSON schema 一节；
 也可以作为 GitHub Action 使用（见英文 README）。

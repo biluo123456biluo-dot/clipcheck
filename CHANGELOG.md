@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 - 2027-01-02
+
+- Batch mode: pass several video files or a folder (`--recursive` for
+  subfolders) and get one report per file plus a batch summary, in text
+  or `--json`. An unreadable file is reported in place without stopping
+  the batch (exit code 2). Single-file output and exit codes are unchanged.
+
 ## 0.2.0 - 2026-12-30
 
 - Frozen-segment check (`freezedetect`, 2s+): WARN, FAIL at 4s+; a freeze
